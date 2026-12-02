@@ -2188,6 +2188,11 @@ impl Player {
         &mut *self.storage
     }
 
+    /// Finish a garbage collection cycle. Used by tests that assert when weak references expire.
+    pub fn collect_garbage(&mut self) {
+        self.gc_arena.borrow_mut().finish_cycle();
+    }
+
     /// Only used by tests.
     // TODO: consider removing this?
     pub fn swap_storage(&mut self, storage: &mut Box<dyn StorageBackend>) {

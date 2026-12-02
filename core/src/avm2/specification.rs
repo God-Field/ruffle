@@ -297,6 +297,7 @@ impl Definition {
             let name = match key {
                 DynamicKey::String(name) => *name,
                 DynamicKey::Uint(key) => AvmString::new_utf8(activation.gc(), key.to_string()),
+                DynamicKey::WeakObject(_) => continue,
                 DynamicKey::Object(object) => {
                     Value::Object(*object).coerce_to_string(activation).unwrap()
                 }

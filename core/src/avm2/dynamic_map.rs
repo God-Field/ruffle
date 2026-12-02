@@ -1,4 +1,4 @@
-use crate::avm2::object::Object;
+use crate::avm2::object::{Object, WeakObject};
 use crate::string::AvmString;
 use fnv::FnvBuildHasher;
 use gc_arena::Collect;
@@ -24,6 +24,7 @@ pub enum DynamicKey<'gc> {
     // can be `number`
     Uint(u32),
     Object(Object<'gc>),
+    WeakObject(WeakObject<'gc>),
 }
 
 /// A HashMap designed for dynamic properties on an object.
@@ -86,6 +87,12 @@ impl<K: Eq + Hash, V> DynamicMap<K, V> {
 
     pub fn len(&self) -> usize {
         self.table.len()
+    }
+
+    pub fn retain_before_growth(&mut self, key: &K, mut retain: impl FnMut(&K) -> bool) {
+        if self.table.len() == self.table.capacity() && !self.contains_key(key) {
+            self.table.retain(|(key, _)| retain(key));
+        }
     }
 
     pub fn is_empty(&self) -> bool {

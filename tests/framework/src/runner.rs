@@ -241,6 +241,9 @@ impl TestRunner {
             self.player.lock().unwrap().update_timers(self.frame_time);
             self.player.lock().unwrap().audio_mut().tick();
         }
+        if self.options.collect_garbage_after_frame {
+            self.player.lock().unwrap().collect_garbage();
+        }
         self.remaining_iterations -= 1;
         self.current_iteration += 1;
         self.executor.run();
